@@ -52,3 +52,6 @@ legacy/
 
 # MCP
 .serena/cache/
+!.env.example
+.venv/
+venv/
