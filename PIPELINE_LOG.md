@@ -1,138 +1,89 @@
-# Pipeline Log
+# REPO PIPELINE LOG — SnipSnip
+**Started**: 2026-05-04
+**Target**: /home/user/RAID/Development/Projects/portfolio/00-WORKBENCH/snipsnip
+**Detected Stack**: TypeScript, Node.js 20+, ESM, Vitest, HTTP Proxy + Dashboard UI
 
-**Project**: SnipSnip - Claude Code Context Pruner
-**Date**: 2026-04-07
-**Pipeline**: /repopipeline (steps 1-7, 10; skipping 8, 9)
-
-## Pre-Pipeline State
-
-- Version: 0.1.0
-- Tech stack: TypeScript, Node.js 20+, ESM
-- 32 source files in src/
-- 0 test files
-- No ESLint config
-- No CI workflow
-- Thin stub documentation in docs/
-- 4 npm audit vulnerabilities (brace-expansion, flatted, picomatch, vite)
-- 1 eqeqeq lint violation in session-parser.ts
-- Node 20 compatibility issue in hook-handler.ts (import.meta.dirname fallback)
+---
 
 ## Step 1: /repoprdgen
-
-- Rewrote `docs/PRD.md` from a 30-line stub to a complete PRD covering:
-  - Problem statement, solution, all 9 pruning stages
-  - Budget escalation, early exit optimization, dashboard, stats persistence
-  - Tech stack, architecture diagram, target users, non-goals
-  - Security requirements, current status
+**Plan**: Verify existing PRD from 2026-04-07 pipeline is still accurate against current source
+**Status**: DONE
+**Duration**: 1min
+**Notes**: PRD was comprehensive and accurate from prior run. All 9 pruning stages, dashboard, CLI commands, tech stack, architecture still match current source. No updates needed. 
 
 ## Step 2: /repodocs
-
-- Updated 7 docs to full content (were thin stubs):
-  - `docs/API.md` - CLI commands, HTTP endpoints, env vars, config schema
-  - `docs/BUILD_COMPILE.md` - Build commands, TS config, binary, run-from-source
-  - `docs/DEPLOYMENT.md` - Install, integration, systemd service, uninstall
-  - `docs/INSTALLATION.md` - Prerequisites, install, config, verify, troubleshooting
-  - `docs/QUICK_START.md` - 2-minute setup guide
-  - `docs/WORKFLOW.md` - Dev setup, adding stages, testing, commit format
-  - `docs/DOCUMENTATION_INDEX.md` - Full index with all 15+ docs
-- Created `.github/workflows/ci.yml` - CI pipeline (Node 20/22, typecheck, lint, test, build)
-- Existing root files preserved (README, CHANGELOG, LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, AGENTS, CLAUDE.md, VERSION_MAP, AUDIT_REPORT, .editorconfig)
-- Existing .github templates preserved (bug_report, feature_request, PR template)
+**Plan**: Verify 27-file standard coverage from prior pipeline
+**Status**: DONE
+**Duration**: 1min
+**Notes**: All 27+ standard docs present with real content (not stubs). Root: README, CHANGELOG, LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, AGENTS, ROADMAP. docs/: 16 files. .github/: CI, issue templates, PR template. No gaps found. 
 
 ## Step 3: /repoprep
+**Plan**: Pin .nvmrc to latest LTS, bump all deps, verify self-containment
+**Status**: DONE
+**Duration**: 3min
+**Notes**: .nvmrc → 24.15.0 (was just "24"). Dependencies bumped: commander 14, eslint 10, pino 10, pino-pretty 13, TypeScript 6, @types/node 25, tsx 4.21, vitest 4.1.5, chalk 5.6.2. Zod pinned ^3.24.0 (Zod 4 breaks .default({}) pattern). VERSION_PINS.md created. 0 vulns, 46 tests pass, typecheck + lint clean. Self-containment OK (all run-source scripts auto-install). 
 
-- Created 6 test files (46 tests total):
-  - `tests/token-estimator.test.ts` - 14 tests for all estimator functions
-  - `tests/config-schema.test.ts` - 9 tests for Zod schema validation
-  - `tests/deduplicate-reads.test.ts` - 4 tests for dedup stage
-  - `tests/remove-failed.test.ts` - 4 tests for failed attempt removal
-  - `tests/message-repair.test.ts` - 5 tests for message repair stage
-  - `tests/pipeline.test.ts` - 5 tests for pipeline orchestration
-- All 46 tests pass
-- Run-source scripts already existed and are functional
+## Step 4: /repolint --fix
+**Plan**: Run ESLint (strict, zero warnings), ShellCheck, TypeScript strict
+**Status**: DONE
+**Duration**: 1min
+**Notes**: ESLint 0 errors/0 warnings (--max-warnings 0). ShellCheck 0 issues (5 shell scripts). TypeScript strict 0 errors. No fixes needed — code was already clean. 
 
-## Step 4: /repolint
-
-- Created `eslint.config.js` (ESLint 9 flat config with typescript-eslint)
-- Fixed 1 lint error: `session-parser.ts` line 52 - `!=` changed to `!== null && !== undefined` (eqeqeq rule)
-- ShellCheck: all 5 shell scripts pass clean
-- TypeScript strict mode: 0 errors
-
-## Step 5: /repoaudit
-
-- npm audit: Fixed 4 vulnerabilities (brace-expansion, flatted, picomatch, vite) via `npm audit fix`
-- Final state: 0 vulnerabilities
-- Source code security review:
-  - No eval/exec/child_process usage
-  - Server binds to 127.0.0.1 only (verified)
-  - No hardcoded secrets
-  - CORS restricted to localhost
-  - Atomic file writes with exclusive locks
-  - API keys pass through without logging
+## Step 5: /repoaudit audit
+**Plan**: npm audit, source security scan (eval/exec/binding/creds/CORS/path traversal), architecture review
+**Status**: DONE
+**Duration**: 2min
+**Notes**: 0 npm vulnerabilities. No eval/exec/child_process. Proxy binds 127.0.0.1 only. CORS restricted to localhost. No credential logging. Atomic file writes with O_EXCL locks + stale detection. No path traversal vectors. No code injection. Request body JSON.parse wrapped in try/catch. Error responses don't leak internals. Clean. 
 
 ## Step 6: /reporefactorclean
-
-- Stub detection: 0 TODO/FIXME/HACK/PLACEHOLDER markers in source
-- Dead code scan: All exported symbols are part of the public API surface (types, planned janitor mode functions)
-- No dead code removed (codebase is clean)
+**Plan**: Stub detection, dead export analysis, unused code scan
+**Status**: DONE
+**Duration**: 2min
+**Notes**: 2 `throw new Error` instances (legitimate error handling). 11 "unused" exports analyzed: all are union type members, Phase 2 planned code, public API types, or pre-built escalation infra. No dead code to remove. AGGRESSIVENESS_PRESETS is unreferenced but needed for planned per-stage escalation config. 
 
 ## Step 7: /repobuildfix
+**Plan**: Clean build, verify binary, run tests
+**Status**: DONE
+**Duration**: 1min
+**Notes**: `tsc` clean (0 errors). Binary: `snipsnip --version` → 0.1.0, all 5 CLI commands registered. 46 tests pass in 445ms. No fixes needed. 
 
-- Clean build: `npm run clean && npm run build` - success
-- Binary execution: `node dist/index.js --version` outputs `0.1.0`
-- CLI help: All 5 commands listed correctly
-- Build output: 32 JS files + 32 declaration files (matches source)
-- Fixed Node 20 compatibility: `import.meta.dirname` fallback in hook-handler.ts changed from `__dirname` (CJS-only) to `fileURLToPath(import.meta.url)` (ESM-safe)
-- Full validation suite passes: typecheck + lint + 46 tests + build
+## Step 8: /repowireaudit
+**Plan**: Trace all data flows: proxy→pipeline→upstream, stats→JSONL→dashboard, config→consumers, janitor→file-writer
+**Status**: DONE
+**Duration**: 2min
+**Notes**: All active flows fully connected. Proxy flow: server.ts → interceptor.ts → pipeline → upstream. Stats flow: record() → JSONL + aggregate → SSE → dashboard. Config: loader → schema → consumed by all subsystems. File I/O: atomicWrite (file-writer) + acquireLock (file-lock) used by stats-store. One unwired module: `src/janitor/pruning-log.ts` (Phase 2 sidecar log, never imported). Kept as planned Phase 2 infra per PRD. 
 
-## Step 10: /codereview
+## Step 9: /reporestyleneo
+**Plan**: Restyle dashboard-html.ts to Neo-Noir Glass Monitor: glass panels, backdrop blur, glow effects, micro-interactions
+**Status**: DONE
+**Duration**: 3min
+**Notes**: Applied Neo-Noir Glass Monitor to `src/dashboard/dashboard-html.ts`. Changes: glass panels (backdrop-filter: blur(16px), semi-transparent rgba backgrounds), gradient border glow on hover, accent text-shadow effects, pulse animation on status indicator, slide-in animation for feed entries, custom scrollbar styling, subtle radial gradient body background, top-border gradient reveal on hero cards. All panels use `.glass` class. Typecheck clean. 
 
-- Final stub detection scan: 2 `throw new Error` instances (both legitimate error handling)
-- Message alternation verified in pipeline tests
-- Tool pairing validation confirmed in message-repair tests
-- All 9 pruning stages properly implement PruningStage interface
-- structuredClone used consistently across all stages (no mutation of context.messages)
-- Budget escalation loop has proper termination conditions
-- No infinite loop risks (BudgetEnforcer has prevLength sentinel)
+## Step 10: /repocodereview
+**Plan**: Full validation suite + security scan on diff + stub check
+**Status**: DONE
+**Duration**: 1min
+**Notes**: TypeScript 0 errors, ESLint 0 errors/warnings, 46 tests pass, 0 stubs/TODOs. Security scan on dashboard diff: no innerHTML in new code, no secrets, no eval, no external URLs added. Changes: .nvmrc, package.json, package-lock.json, dashboard-html.ts CSS, PIPELINE_LOG.md, VERSION_PINS.md (new). All clean. 
 
-## Final Validation
+## Step 11: /repoship
+**Plan**: 
+**Status**: PENDING
+**Duration**: 
+**Notes**: 
 
-```
-TypeScript:  0 errors
-ESLint:      0 errors, 0 warnings
-ShellCheck:  0 issues
-npm audit:   0 vulnerabilities
-Tests:       46 passed, 0 failed (6 test files)
-Build:       success (32 JS + 32 d.ts files)
-Binary:      snipsnip --version = 0.1.0
-```
+## Step 12: Secrets Audit
+**Plan**: 
+**Status**: PENDING
+**Duration**: 
+**Notes**: 
 
-## Files Modified
+---
 
-- `docs/PRD.md` - rewritten
-- `docs/API.md` - rewritten
-- `docs/BUILD_COMPILE.md` - rewritten
-- `docs/DEPLOYMENT.md` - rewritten
-- `docs/INSTALLATION.md` - rewritten
-- `docs/QUICK_START.md` - rewritten
-- `docs/WORKFLOW.md` - rewritten
-- `docs/DOCUMENTATION_INDEX.md` - rewritten
-- `src/claude/session-parser.ts` - eqeqeq fix (line 52)
-- `src/janitor/hook-handler.ts` - Node 20 ESM compatibility fix
+## Summary
+**Total Duration**: 
+**Steps Completed**: 0/12
+**Steps Skipped**: 
+**Steps Blocked**: 
+**Reports Generated**: 
 
-## Files Created
-
-- `.github/workflows/ci.yml` - CI pipeline
-- `eslint.config.js` - ESLint 9 flat config
-- `tests/token-estimator.test.ts` - 14 tests
-- `tests/config-schema.test.ts` - 9 tests
-- `tests/deduplicate-reads.test.ts` - 4 tests
-- `tests/remove-failed.test.ts` - 4 tests
-- `tests/message-repair.test.ts` - 5 tests
-- `tests/pipeline.test.ts` - 5 tests
-- `PIPELINE_LOG.md` - this file
-
-## Skipped Steps
-
-- Step 8: /repowireaudit (per instructions)
-- Step 9: /reporestyleneo (per instructions - CLI tool, no UI)
+**Pipeline Completed**: 
